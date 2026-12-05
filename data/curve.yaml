@@ -1,0 +1,21 @@
+reference_date: "2025-06-15"
+day_count: "ACT/365F"
+compounding: "continuous"
+frequency: 2
+points:
+  - tenor: 0.25
+    rate: 0.0420
+  - tenor: 0.50
+    rate: 0.0430
+  - tenor: 1.00
+    rate: 0.0440
+  - tenor: 2.00
+    rate: 0.0445
+  - tenor: 3.00
+    rate: 0.0450
+  - tenor: 5.00
+    rate: 0.0460
+  - tenor: 7.00
+    rate: 0.0475
+  - tenor: 10.00
+    rate: 0.0490
