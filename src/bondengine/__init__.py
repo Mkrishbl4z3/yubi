@@ -1,5 +1,7 @@
 """High-Precision Fixed-Income Bond Pricing Engine."""
 
+__version__ = "0.1.0"
+
 from bondengine.batch import (
     BatchPricingResult,
     BatchRegularInput,

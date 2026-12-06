@@ -1,8 +1,20 @@
-# High-Precision Bond Pricing Engine (`bondengine`)
+# BondEngine — High-Precision Bond Pricing Engine
 
-A deterministic, stateless fixed-income pricing, yield-solving, risk analytics, yield-curve Z-spread, and demand-elasticity engine built in Python 3.12 with dual numeric paths (`Decimal` reference + vectorized `numpy.float64` batch).
+A deterministic, stateless fixed-income pricing, yield-solving, risk analytics, yield-curve Z-spread, and demand-elasticity engine built in Python with dual numeric paths (`Decimal` reference + vectorized `numpy.float64` batch).
 
-> **User Interface Scope**: This repository intentionally provides a **CLI-only** interface (`python -m bondengine ...`). No GUI or web frontend is included.
+> **Interface**: CLI-only (`python -m bondengine ...`). No GUI or web frontend is included.
+
+## Features
+
+- **Exact pricing** — `Decimal` (28/38-digit context) reference path for clean/dirty price and accrued interest
+- **Yield solving** — safeguarded Newton–Bisection solver for yield-from-price (clean or dirty)
+- **Risk analytics** — Macaulay/Modified duration, convexity, and DV01
+- **Yield curves** — YAML curve loading, linear interpolation, curve discounting, and Z-spread solving
+- **Schedule engine** — backward-from-maturity schedules with stub handling, EOM rules, and holiday/business-day adjustments
+- **Day-count conventions** — `30/360 US`, `30E/360`, `ACT/360`, `ACT/365F`, `ACT/ACT ISDA`, `ACT/ACT ICMA`
+- **Demand elasticity** — log-log OLS calibration (`Q = A * P^(-e)`) and bounded revenue-maximizing issue price
+- **Batch pricing** — vectorized NumPy path for 100k+ bonds with parity checks against the Decimal reference
+- **Deterministic & concurrency-safe** — pure/stateless functions, `localcontext` precision isolation, thread/process-safe
 
 ## Architecture & Execution Flow
 
@@ -38,9 +50,30 @@ A deterministic, stateless fixed-income pricing, yield-solving, risk analytics, 
   stdout table + results.csv + benchmarks/results.md
 ```
 
+## Quick Start (Local)
+
+```bash
+# Install (editable) with dev dependencies
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Price sample bonds and discount off the sample yield curve (writes results.csv)
+python -m bondengine price --bonds data/bonds.csv --curve data/curve.yaml
+
+# Calibrate demand elasticity and compute bounded revenue-maximizing issue price
+python -m bondengine elasticity --data data/demand.csv --min-price 98 --max-price 102
+
+# Run the full test suite
+pytest
+
+# Regenerate the benchmark report
+python -m bondengine benchmark --out benchmarks/results.md
+```
+
 ## One-Command Container Run
 
-Build the pinned `python:3.12.14-slim` image and run the CLI demo, full test suite, and benchmark report (`benchmarks/results.md`) in under 3 minutes:
+Build the pinned `python:3.12.14-slim` image and run the CLI demo, full test suite, and benchmark report (`benchmarks/results.md`):
 
 ```bash
 make run
@@ -52,28 +85,13 @@ To verify zero dependence on local state by exporting `HEAD` into a clean tempor
 make verify-clean
 ```
 
-## Local CLI & Test Execution
-
-```bash
-# CLI pricing on sample bonds and yield curve (writes results.csv)
-python -m bondengine price --bonds data/bonds.csv --curve data/curve.yaml
-
-# Demand elasticity calibration & bounded revenue optimization
-python -m bondengine elasticity --data data/demand.csv --min-price 98 --max-price 102
-
-# Run full test suite (unit, textbook day-count, Hypothesis, 10k parity, concurrency, benchmark)
-pytest
-
-# Regenerate benchmark report
-python -m bondengine benchmark --out benchmarks/results.md
-```
-
 ## Repository Layout
 
 ```text
-yubi-challenge-ROLLNO/
+.
 ├── README.md
 ├── SUBMISSION.md
+├── LICENSE
 ├── Dockerfile
 ├── Makefile
 ├── pyproject.toml
@@ -98,7 +116,8 @@ yubi-challenge-ROLLNO/
 │   ├── models.py
 │   ├── pricing.py
 │   ├── risk.py
-│   └── schedule.py
+│   ├── schedule.py
+│   └── py.typed
 └── tests/
     ├── test_benchmarks.py
     ├── test_curve_elasticity.py

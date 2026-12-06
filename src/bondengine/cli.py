@@ -21,6 +21,11 @@ from bondengine.pricing import price_from_yield, quantize_decimal, yield_from_pr
 from bondengine.risk import compute_risk_metrics
 from bondengine.schedule import generate_schedule
 
+try:
+    from bondengine import __version__
+except Exception:  # pragma: no cover
+    __version__ = "0.0.0"
+
 
 def load_bonds_csv(
     csv_path: str | Path,
@@ -153,7 +158,8 @@ def run_price_command(
     fieldnames = list(results[0].keys()) if results else []
     with out_file.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
+        if fieldnames:
+            writer.writeheader()
         writer.writerows(results)
 
     _print_table(results)
@@ -185,6 +191,7 @@ def _print_table(rows: Sequence[dict[str, str]]) -> None:
 def build_parser() -> argparse.ArgumentParser:
     """Build CLI argument parser."""
     parser = argparse.ArgumentParser(prog="bondengine", description="High-Precision Bond Pricing Engine CLI")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_price = sub.add_parser("price", help="Price bonds from CSV and optionally discount off a yield curve.")
