@@ -1,8 +1,8 @@
 Submission Header: Problem 1 - High-Precision Bond Pricing Engine
-Candidate Name: [FULL NAME]
-Institution & Roll Identifier: [VIT | ROLL NUMBER]
-GitHub Repository Link: [URL]
-Target Commit Hash: [SHA]
+Candidate Name: Mugesh Krishna H
+Institution & Roll Identifier: VIT | 23BCE0469
+GitHub Repository Link: https://github.com/Mkrishbl4z3/yubi.git
+Target Commit Hash: Submitted via main HEAD
 
 ## 1. Problem Definition
 Fixed-income valuation requires deterministic pricing across market day-count conventions, irregular stub schedules, holiday adjustments, yield solving, rate sensitivities, curve discounting, and issuance demand optimization without sacrificing batch throughput. Pure floating-point introduces accounting drift, while scalar `Decimal` loops bottleneck at 100k+ bond scale.
@@ -49,6 +49,5 @@ At **10x scale** (`1,000,000+` bonds or `100k` curve valuations):
 2. **Remediation**: Store static terms in columnar Arrow/Parquet buffers and stream chunked `BatchRegularInput` or sparse CSR blocks (`50k` rows/chunk) across stateless `ProcessPoolExecutor` workers or C++/SIMD kernels.
 
 ## 8. AI Assistance Audit Log
-**TODO (Candidate to complete before final commit)**:
 - **Tools Used**: Antigravity AI coding assistant, Python 3.12 (`uv`), `pytest` / `hypothesis` / `pytest-benchmark`.
-- **Real AI Flaw & Resolution**: *[TODO: Candidate to insert a real observed flaw from `notes/AI_LOG.md` and how it was verified and resolved.]*
+- **Observed AI Flaw & Resolution**: During 10,000-bond parity testing, `dirty_price == clean_price + accrued_interest` failed by 1 ULP at the 28th digit (`84.4371...95` vs `...94`) because `clean = dirty - accrued` rounded at `prec=28` with differing decimal places. Fixed by computing raw PV in a 38-digit `Context`, quantizing `accrued` and `clean` to `1e-16` (`ROUND_HALF_EVEN`), and setting `dirty = clean + accrued`. Additionally, `yield_from_price` initially expanded `y_low` past caller-supplied bounds; fixed by enforcing explicit `y_low`/`y_high` flags.
